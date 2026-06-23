@@ -1,0 +1,24 @@
+# Menggunakan base image Python yang ringan
+FROM python:3.10-slim
+
+# Menghindari pembuatan file cache .pyc dan memastikan output log langsung terlihat
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Mengatur direktori kerja di dalam container
+WORKDIR /app
+
+# Menyalin file requirements terlebih dahulu untuk efisiensi cache Docker
+COPY requirements.txt .
+
+# Menginstal dependensi
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Menyalin seluruh kode aplikasi ke dalam container
+COPY . .
+
+# Membuka port yang akan digunakan oleh FastAPI
+EXPOSE 8000
+
+# Perintah untuk menjalankan server saat container menyala
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
